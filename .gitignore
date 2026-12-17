@@ -1,0 +1,10 @@
+node_modules/
+dist/
+# Local app data (sign-in, settings, caches) for headless runs; the desktop app keeps its own in the user's config folder.
+/data
+.probe.mjs
+# Leftovers from the earlier Python/bash install; safe to delete.
+.venv/
+__pycache__/
+/bin/
+.claude/
