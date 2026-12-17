@@ -151,7 +151,8 @@ async function viewHome(r, t) {
     return;
   }
   const topics = [...new Set(data.chips || [])];
-  const selected = chip || topics[0] || '';
+  const selected = data.selected || topics[0] || '';
+  if (data.filterError) toast(data.filterError, 4000);
   main.innerHTML = `<div class="home-page"><header class="home-heading"><h1>For you</h1><a class="link-btn" href="#/subscriptions">Your subscriptions →</a></header>
     <nav class="home-topics" aria-label="Video categories">${topics.slice(0, 5).map(c => `<a class="chip ${c === selected ? 'on' : ''}" ${c === selected ? 'aria-current="page"' : ''} href="#/?chip=${encodeURIComponent(c)}">${esc(c)}</a>`).join('')}
     ${topics.length > 5 ? `<select id="home-topic" aria-label="All video categories"><option value="">More topics</option>${topics.slice(5).map(c => `<option value="${esc(c)}" ${c === selected ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}</nav>

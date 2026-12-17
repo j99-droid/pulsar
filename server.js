@@ -18,6 +18,7 @@ import ffmpegPath from 'ffmpeg-static';
 import ffprobe from 'ffprobe-static';
 import { AudioCache } from './lib/audio-cache.js';
 import { LyricsProvider, lyricMetadata } from './lib/lyrics.js';
+import { applyChip } from './lib/home-feed.js';
 import { YtdlpUpdater } from './lib/ytdlp-updater.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -237,14 +238,12 @@ app.get('/api/feed/:name', h(async (req, res) => {
   if (!f) return res.status(404).json({ error: 'Unknown feed' });
   const i = await getYT();
   const feed = await f(i);
-  const out = pageOf(feed);
-  if (req.params.name === 'home') {
-    out.chips = (feed.filters || []).map(String).filter(Boolean);
-    if (req.query.chip && feed.applyFilter) {
-      const filtered = await feed.applyFilter(req.query.chip);
-      Object.assign(out, pageOf(filtered));
-    }
-  }
+  if (req.params.name !== 'home') return res.json(pageOf(feed));
+  const chosen = await applyChip(feed, String(req.query.chip || ''), { usable: (f) => collect(f.page ?? f).length > 0 });
+  const out = pageOf(chosen.feed);
+  out.chips = (feed.filters || []).map(String).filter(Boolean);
+  out.selected = chosen.selected;
+  if (chosen.error) out.filterError = 'That topic could not be loaded, so you are seeing your main feed.';
   res.json(out);
 }));
 
