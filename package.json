@@ -1,6 +1,6 @@
 {
   "name": "yt-client",
-  "version": "26.5.0",
+  "version": "26.6.0",
   "description": "Pulsar \u2014 a desktop YouTube and YouTube Music client",
   "main": "electron/main.js",
   "scripts": {
